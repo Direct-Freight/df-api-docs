@@ -11,12 +11,22 @@ delete:
   tags:
     - profiles
 get:
+  description: >-
+    Returns the logged in user's profile by default. Looking up a profile by
+    user_id or email requires an api-token that has been granted special
+    permission, and does not require an end-user-token. Without that permission,
+    user_id and email are ignored when a user is logged in, and a 401 is
+    returned when no user is logged in.
   parameters:
-    - in: header
+    - description: >-
+        Required, unless your api-token has permission to look up other users'
+        profiles and you send user_id or email.
+      in: header
       name: end-user-token
-      required: true
+      required: false
       type: string
     - description: >-
+        Only for api-tokens with permission to look up other users' profiles.
         Look up the profile for this user_id instead of the logged in user.
         Takes precedence over email.
       in: query
@@ -24,6 +34,7 @@ get:
       required: false
       type: integer
     - description: >-
+        Only for api-tokens with permission to look up other users' profiles.
         Look up the profile for the user with this email instead of the logged
         in user. Ignored if user_id is also provided.
       in: query
@@ -35,11 +46,19 @@ get:
       description: successful operation
       schema:
         $ref: '#/definitions/profile_object'
+    '401':
+      description: >-
+        No user is logged in, and the api-token does not have permission to look
+        up profiles by user_id or email.
     '404':
-      description: No matching user or profile was found for the provided user_id or email.
+      description: No user was found for the provided user_id or email.
+    '422':
+      description: >-
+        The api-token has permission to look up profiles, but no user is logged
+        in and no user_id or email was provided.
   summary: >-
-    Request a user's profile. Defaults to the logged in user, or pass user_id or
-    email to look up any profile.
+    Request the logged in user's profile, or look up another user's profile with
+    an authorized api-token.
   tags:
     - profiles
 patch:
